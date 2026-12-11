@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سمايل بوك | لوحة الطبيب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap">
+<!-- للتجربة السريعة فقط (Tailwind v3 عبر CDN). في مشروع Vite + v4 احذفي هذا السطر وإعداد tailwind.config، واستخدمي @theme (انظري الشرح في الرد). -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: { sans: ['Cairo', 'Tahoma', 'Segoe UI', 'sans-serif'] },
+      colors: {
+        brand: { 50: '#E4F5F5', 100: '#CFE3E5', 400: '#2BB3C0', 600: '#0B7F8A', 700: '#096A73', 900: '#0F2A2E' },
+        night: { 900: '#0E1A1C', 800: '#16282B', 700: '#2B4549' }
+      }
+    } }
+  }
+</script>
+</head>
+
+<body class="bg-[#F2F9F9] font-sans text-brand-900 dark:bg-night-900 dark:text-slate-100">
+<div class="flex min-h-screen flex-col md:flex-row">
+
+  <!-- القائمة الجانبية: شريط أفقي على الهاتف، عمود على الحاسوب -->
+  <aside class="bg-white shadow-sm md:w-60 md:shrink-0 dark:bg-night-800">
+    <div class="flex items-center gap-3 px-5 py-4">
+      <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#0B7F8A"/><path d="M12 20c3 8 17 8 20 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="14" r="2.2" fill="#fff"/><circle cx="29" cy="14" r="2.2" fill="#fff"/></svg>
+      <div>
+        <p class="text-lg font-extrabold leading-tight">سمايل بوك</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">د. أحمد · طبيب عام</p>
+      </div>
+    </div>
+    <nav aria-label="القائمة الرئيسية" class="flex gap-1 overflow-x-auto px-3 pb-3 text-sm font-bold md:flex-col md:overflow-visible md:pb-0">
+      <a href="#" aria-current="page" class="whitespace-nowrap rounded-xl bg-brand-600 px-4 py-3 text-white">مواعيد اليوم</a>
+      <a href="#" class="whitespace-nowrap rounded-xl px-4 py-3 text-slate-600 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-400 dark:text-slate-300 dark:hover:bg-night-700">ملاحظات المرضى</a>
+      <a href="#" class="whitespace-nowrap rounded-xl px-4 py-3 text-slate-600 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-400 dark:text-slate-300 dark:hover:bg-night-700">الوصفات الطبية</a>
+      <a href="#" class="whitespace-nowrap rounded-xl px-4 py-3 text-slate-600 hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-400 dark:text-slate-300 dark:hover:bg-night-700">تسجيل الخروج</a>
+    </nav>
+  </aside>
+
+  <main class="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+
+    <h1 class="text-2xl font-extrabold">لوحة الطبيب</h1>
+
+    <!-- تنبيه من الاستقبال -->
+    <div id="alert" role="alert" class="flex items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+      <span>الاستقبال: <b>سارة محمود</b> وصلت وهي في غرفة الانتظار.</span>
+      <button data-act="dismiss" class="rounded-lg px-2 py-1 font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400">إخفاء</button>
+    </div>
+
+    <!-- غرفة الانتظار -->
+    <section id="waiting" class="rounded-2xl bg-white p-5 shadow-sm dark:bg-night-800" aria-labelledby="wr-title"></section>
+
+    <!-- اختيار اليوم -->
+    <div id="days" role="group" aria-label="اختيار اليوم" class="flex flex-wrap gap-2"></div>
+
+    <!-- الإحصائيات -->
+    <section id="stats" class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="ملخص اليوم"></section>
+
+    <!-- جدول المواعيد -->
+    <section class="overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-night-800">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-sm">
+          <caption class="sr-only">مواعيد اليوم</caption>
+          <thead class="bg-brand-50 text-slate-700 dark:bg-night-700 dark:text-slate-200">
+            <tr>
+              <th scope="col" class="px-5 py-3 text-start font-bold">الوقت</th>
+              <th scope="col" class="px-5 py-3 text-start font-bold">المريض</th>
+              <th scope="col" class="px-5 py-3 text-start font-bold">الخدمة</th>
+              <th scope="col" class="px-5 py-3 text-start font-bold">الحالة</th>
+              <th scope="col" class="px-5 py-3 text-start font-bold">ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-brand-100 dark:divide-night-700"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="text-sm text-slate-600 dark:text-slate-400">نصيحة: اضغطي على الحالة لتنتقل من «محجوز» إلى «في الانتظار» ثم «مكتمل».</p>
+  </main>
+</div>
+
+<script>
+  // Tailwind للتنسيق، وJavaScript للسلوك فقط.
+  const DAYS = [['الأحد',13],['الاثنين',14],['الثلاثاء',15],['الأربعاء',16],['الخميس',17]];
+  const STATUS = {
+    booked:  ['محجوز',      'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200'],
+    waiting: ['في الانتظار','bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'],
+    called:  ['تم النداء',  'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200'],
+    session: ['داخل الغرفة','bg-brand-100 text-brand-900 dark:bg-brand-900 dark:text-brand-100'],
+    done:    ['مكتمل',      'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'],
+    noshow:  ['لم يحضر',    'bg-slate-200 text-slate-700 dark:bg-night-700 dark:text-slate-300']
+  };
+  const CYCLE = { booked: 'waiting', waiting: 'done' };
+
+  // بيانات تجريبية ثابتة (بدون Firebase)
+  const data = {
+    0: [
+      { id: 101, time: '09:00', patient: 'أحمد سالم',  service: 'فحص',   status: 'done',    note: 'يحتاج متابعة بعد أسبوعين' },
+      { id: 102, time: '10:00', patient: 'مريم علي',   service: 'تنظيف', status: 'waiting', note: '' },
+      { id: 103, time: '11:00', patient: 'سارة محمود', service: 'حشو',   status: 'waiting', note: '' },
+      { id: 104, time: '12:00', patient: 'خالد عمر',   service: 'تقويم', status: 'booked',  note: '' },
+      { id: 105, time: '14:00', patient: 'يوسف حسن',   service: 'استشارة', status: 'booked', note: '' },
+      { id: 106, time: '15:00', patient: 'هدى فرج',    service: 'فحص',   status: 'booked',  note: '' }
+    ],
+    1: [
+      { id: 201, time: '09:00', patient: 'نور الدين', service: 'تنظيف', status: 'booked', note: '' },
+      { id: 202, time: '11:00', patient: 'ليلى سعد',  service: 'حشو',   status: 'booked', note: '' }
+    ]
+  };
+
+  const S = { day: 0, noteFor: null };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const list = () => data[S.day] || [];
+  const byId = id => list().find(b => b.id === id);
+
+  const btn = 'rounded-xl px-4 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-40';
+  const btnMain = btn + ' bg-brand-600 text-white hover:bg-brand-700';
+  const btnLine = btn + ' border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-night-700';
+
+  function render() {
+    const L = list();
+    const waiting = L.filter(b => b.status === 'waiting');
+    const cur = L.find(b => b.status === 'called' || b.status === 'session');
+    const count = s => L.filter(b => b.status === s).length;
+
+    // أيام
+    document.getElementById('days').innerHTML = DAYS.map(([name, n], i) =>
+      `<button data-act="day" data-v="${i}" aria-pressed="${S.day === i}" class="rounded-full border px-4 py-2 text-sm font-bold focus-visible:ring-2 focus-visible:ring-brand-400 ${S.day === i ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-100 bg-white hover:bg-brand-50 dark:border-night-700 dark:bg-night-800 dark:hover:bg-night-700'}">${name} ${n}</button>`
+    ).join('');
+
+    // غرفة الانتظار
+    document.getElementById('waiting').innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="wr-title" class="font-extrabold">غرفة الانتظار (${waiting.length})</h2>
+      </div>
+      <ul class="mt-3 divide-y divide-brand-100 dark:divide-night-700">
+        ${waiting.length ? waiting.map((b, i) => `<li class="flex justify-between gap-3 py-3 text-sm"><span>${i + 1}. <b>${esc(b.patient)}</b> <span class="text-slate-600 dark:text-slate-400">· ${esc(b.service)}</span></span><span class="text-slate-600 dark:text-slate-400">${b.time}</span></li>`).join('') : '<li class="py-3 text-sm text-slate-600 dark:text-slate-400">لا يوجد مرضى في الانتظار.</li>'}
+      </ul>
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">${cur ? `المريض الحالي: <b class="text-brand-900 dark:text-slate-100">${esc(cur.patient)}</b> <span class="ms-1 rounded-full px-3 py-1 text-xs font-bold ${STATUS[cur.status][1]}">${STATUS[cur.status][0]}</span>` : 'لا يوجد مريض داخل الغرفة.'}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button data-act="call" class="${btnMain}" ${(!waiting.length || cur) ? 'disabled' : ''}>نادِ المريض التالي</button>
+        <button data-act="start" class="${btnLine}" ${cur && cur.status === 'called' ? '' : 'disabled'}>ابدأ الجلسة</button>
+        <button data-act="finish" class="${btnLine}" ${cur && cur.status === 'session' ? '' : 'disabled'}>أنهِ الجلسة</button>
+        <button data-act="noshow" class="${btnLine}" ${cur && cur.status === 'called' ? '' : 'disabled'}>لم يحضر</button>
+      </div>`;
+
+    // إحصائيات
+    const card = (label, val, color) => `<div class="rounded-2xl bg-white p-5 shadow-sm dark:bg-night-800"><p class="text-sm text-slate-600 dark:text-slate-400">${label}</p><p class="mt-1 text-3xl font-extrabold ${color}">${val}</p></div>`;
+    document.getElementById('stats').innerHTML =
+      card('المواعيد', L.length, '') +
+      card('في الانتظار', count('waiting'), 'text-amber-700 dark:text-amber-300') +
+      card('المكتملة', count('done'), 'text-emerald-700 dark:text-emerald-300');
+
+    // الجدول
+    document.getElementById('rows').innerHTML = L.length ? L.map(b => `
+      <tr>
+        <td class="px-5 py-3 font-bold">${b.time}</td>
+        <td class="px-5 py-3">${esc(b.patient)}</td>
+        <td class="px-5 py-3 text-slate-600 dark:text-slate-400">${esc(b.service)}</td>
+        <td class="px-5 py-3">
+          <button data-act="cycle" data-v="${b.id}" ${CYCLE[b.status] ? '' : 'disabled'} aria-label="الحالة: ${STATUS[b.status][0]}" class="rounded-full px-3 py-1 text-xs font-bold focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-default ${STATUS[b.status][1]}">${STATUS[b.status][0]}</button>
+        </td>
+        <td class="px-5 py-3"><button data-act="note" data-v="${b.id}" class="font-bold text-brand-700 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400 dark:text-brand-400">${b.note ? 'تعديل' : 'إضافة'}</button></td>
+      </tr>
+      ${S.noteFor === b.id ? `<tr><td colspan="5" class="bg-brand-50 px-5 py-4 dark:bg-night-700">
+        <label for="nt" class="mb-1 block text-sm font-bold">ملاحظات ${esc(b.patient)}</label>
+        <textarea id="nt" rows="3" class="w-full rounded-xl border border-brand-100 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-400 dark:border-night-700 dark:bg-night-800">${esc(b.note)}</textarea>
+        <div class="mt-2 flex gap-2"><button data-act="save" data-v="${b.id}" class="${btnMain}">حفظ</button><button data-act="close" class="${btnLine}">إغلاق</button></div>
+      </td></tr>` : ''}`).join('')
+      : '<tr><td colspan="5" class="px-5 py-6 text-slate-600 dark:text-slate-400">لا توجد مواعيد في هذا اليوم.</td></tr>';
+  }
+
+  // أحداث الصفحة كلها في مكان واحد
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act, v = Number(el.dataset.v), L = list();
+    const cur = L.find(b => b.status === 'called' || b.status === 'session');
+    if (act === 'dismiss') return document.getElementById('alert').remove();
+    if (act === 'day') { S.day = v; S.noteFor = null; }
+    if (act === 'cycle') { const b = byId(v); if (b && CYCLE[b.status]) b.status = CYCLE[b.status]; }
+    if (act === 'call' && !cur) { const w = L.find(b => b.status === 'waiting'); if (w) w.status = 'called'; }
+    if (act === 'start' && cur) cur.status = 'session';
+    if (act === 'finish' && cur) cur.status = 'done';
+    if (act === 'noshow' && cur) cur.status = 'noshow';
+    if (act === 'note') S.noteFor = S.noteFor === v ? null : v;
+    if (act === 'close') S.noteFor = null;
+    if (act === 'save') { byId(v).note = document.getElementById('nt').value.trim(); S.noteFor = null; }
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
