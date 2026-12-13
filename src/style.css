@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Tahoma", "Segoe UI", sans-serif;
+  --color-brand-50: #E4F5F5;
+  --color-brand-100: #CFE3E5;
+  --color-brand-400: #2BB3C0;
+  --color-brand-600: #0B7F8A;
+  --color-brand-700: #096A73;
+  --color-brand-900: #0F2A2E;
+  --color-night-900: #0E1A1C;
+  --color-night-800: #16282B;
+  --color-night-700: #2B4549;
+}
