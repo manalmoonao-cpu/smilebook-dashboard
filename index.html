@@ -5,19 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>سمايل بوك | لوحة الطبيب</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap">
-<!-- للتجربة السريعة فقط (Tailwind v3 عبر CDN). في مشروع Vite + v4 احذفي هذا السطر وإعداد tailwind.config، واستخدمي @theme (انظري الشرح في الرد). -->
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>
-  tailwind.config = {
-    theme: { extend: {
-      fontFamily: { sans: ['Cairo', 'Tahoma', 'Segoe UI', 'sans-serif'] },
-      colors: {
-        brand: { 50: '#E4F5F5', 100: '#CFE3E5', 400: '#2BB3C0', 600: '#0B7F8A', 700: '#096A73', 900: '#0F2A2E' },
-        night: { 900: '#0E1A1C', 800: '#16282B', 700: '#2B4549' }
-      }
-    } }
-  }
-</script>
+<script type="module" src="/src/main.js"></script>
 </head>
 
 <body class="bg-[#F2F9F9] font-sans text-brand-900 dark:bg-night-900 dark:text-slate-100">
@@ -180,7 +168,7 @@
     if (act === 'dismiss') return document.getElementById('alert').remove();
     if (act === 'day') { S.day = v; S.noteFor = null; }
     if (act === 'cycle') { const b = byId(v); if (b && CYCLE[b.status]) b.status = CYCLE[b.status]; }
-    if (act === 'call' && !cur) { const w = L.find(b => b.status === 'waiting'); if (w) w.status = 'called'; }
+    if (act === 'call' && !cur) { const w = L.find(b => b.status === 'waiting'); if (w) { w.status = 'called'; speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('\u0627\u0644\u0645\u0631\u064a\u0636 ' + w.patient), { lang: 'ar-SA' })); } }
     if (act === 'start' && cur) cur.status = 'session';
     if (act === 'finish' && cur) cur.status = 'done';
     if (act === 'noshow' && cur) cur.status = 'noshow';
