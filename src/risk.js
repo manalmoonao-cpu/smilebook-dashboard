@@ -45,7 +45,12 @@ function addRiskColumn() {
   }
 
   table.querySelectorAll('tbody tr').forEach(row => {
-    if (row === head || row.querySelector('[data-risk]') || row.cells.length < 3) return;
+    if (row === head || row.cells.length < 4) return;
+    // التذكير للمحجوز فقط: من وصل أو اكتمل لا يحتاجه
+    const booked = row.cells[3].textContent.includes('محجوز');
+    const old = row.querySelector('[data-risk] button');
+    if (old) old.hidden = !booked;
+    if (row.querySelector('[data-risk]')) return;
     const name = row.cells[1].textContent.trim();
     const { missed, days } = demoHistory(name);
     const p = predict(w, [1, missed / 5, days / 30]);
@@ -68,6 +73,7 @@ function addRiskColumn() {
     if (p >= 0.6) {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.hidden = !booked;
       btn.className = 'ms-2 rounded-lg border px-2 py-1 text-sm cursor-pointer';
       btn.textContent = 'إرسال تذكير';
       btn.onclick = () => { btn.textContent = 'تم (محاكاة)'; btn.disabled = true; };
